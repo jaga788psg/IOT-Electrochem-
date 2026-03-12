@@ -1,0 +1,69 @@
+import android.bluetooth.*
+import android.content.Context
+import android.content.Intent
+import android.widget.ArrayAdapter
+import android.widget.ListPopupWindow
+import java.io.IOException
+import java.util.*
+
+class BluetoothManager(private val context: MainActivity) {
+    private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    private var bluetoothSocket: BluetoothSocket? = null
+    var isConnected: Boolean = false
+        private set
+
+    private val uuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB") // Standard SPP
+
+    fun showDeviceListDialog(callback: (BluetoothDevice) -> Unit) {
+        if (bluetoothAdapter == null) {
+            Toast.makeText(context, "Bluetooth not supported", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!bluetoothAdapter!!.isEnabled) {
+            context.startActivityForResult(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), 1)
+            return
+        }
+
+        val pairedDevices = bluetoothAdapter.bondedDevices
+        val deviceList = pairedDevices.toList()
+        if (deviceList.isEmpty()) {
+            Toast.makeText(context, "No paired devices", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val popup = ListPopupWindow(context)
+        val adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, deviceList.map { "${it.name}\n${it.address}" })
+        popup.setAdapter(adapter)
+        popup.width = 600
+        popup.height = 400
+        popup.setModal(true)
+        popup.anchorView = context.btnConnect
+        popup.setOnItemClickListener { _, _, position, _ ->
+            val device = deviceList[position]
+            popup.dismiss()
+            callback(device)
+        }
+        popup.show()
+    }
+
+    suspend fun connectToDevice(device: BluetoothDevice): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                bluetoothSocket = device.createRfcommSocketToServiceRecord(uuid)
+                bluetoothSocket?.connect()
+                isConnected = true
+                true
+            } catch (e: IOException) {
+                e.printStackTrace()
+                isConnected = false
+                false
+            }
+        }
+    }
+
+    fun close() {
+        try {
+            bluetoothSocket?.close()
+        } catch (e: IOException) { }
+    }
+}

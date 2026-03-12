@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#F4F7FC">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@android:color/white"
+        android:padding="12dp"
+        android:layout_marginBottom="16dp"
+        android:elevation="2dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="IoT ElectroSense"
+            android:textSize="22sp"
+            android:textColor="#0B2B3B"
+            android:drawablePadding="8dp"
+            app:drawableStartCompat="@drawable/ic_microchip"
+            android:fontFamily="sans-serif-medium"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Green-Synthesized CuO NPs · Nitrite monitoring"
+            android:textSize="12sp"
+            android:textColor="#115B6E"
+            android:background="#E6F0F5"
+            android:padding="8dp"
+            android:layout_marginTop="8dp"/>
+    </LinearLayout>
+
+    <!-- Connection row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#F0F4FA"
+        android:padding="12dp"
+        android:layout_marginBottom="16dp">
+
+        <Button
+            android:id="@+id/btnConnect"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Connect"
+            android:backgroundTint="#22665C"/>
+
+        <TextView
+            android:id="@+id/tvConnectionStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical|end"
+            android:text="Not connected"
+            android:textColor="#3A4E5E"/>
+    </LinearLayout>
+
+    <!-- Tabs -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
+        app:tabSelectedTextColor="#FFFFFF"
+        app:tabTextColor="#3A4F5E"
+        app:tabBackground="@drawable/tab_selector">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CV" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SWV" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DPV" />
+    </com.google.android.material.tabs.TabLayout>
+
+    <!-- Parameter panels -->
+    <LinearLayout
+        android:id="@+id/panelCV"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="#F9FBFD"
+        android:padding="16dp"
+        android:layout_marginTop="12dp">
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="3"
+            android:padding="8dp">
+
+            <!-- CV parameters -->
+            <TextView android:text="Start E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="-0.4" style="@style/ParamInput"/>
+
+            <TextView android:text="High E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="0.6" style="@style/ParamInput"/>
+
+            <TextView android:text="Low E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="-0.4" style="@style/ParamInput"/>
+
+            <TextView android:text="Scan rate (mV/s)" style="@style/ParamLabel"/>
+            <EditText android:text="50" style="@style/ParamInput"/>
+
+            <TextView android:text="Segments" style="@style/ParamLabel"/>
+            <EditText android:text="2" style="@style/ParamInput"/>
+
+            <TextView android:text="Step (mV)" style="@style/ParamLabel"/>
+            <EditText android:text="2" style="@style/ParamInput"/>
+        </GridLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/panelSWV"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#F9FBFD"
+        android:padding="16dp"
+        android:layout_marginTop="12dp">
+
+        <!-- SWV parameters -->
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="3"
+            android:padding="8dp">
+
+            <TextView android:text="Initial E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="-0.6" style="@style/ParamInput"/>
+
+            <TextView android:text="Final E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="0.2" style="@style/ParamInput"/>
+
+            <TextView android:text="Amplitude (mV)" style="@style/ParamLabel"/>
+            <EditText android:text="25" style="@style/ParamInput"/>
+
+            <TextView android:text="Frequency (Hz)" style="@style/ParamLabel"/>
+            <EditText android:text="15" style="@style/ParamInput"/>
+
+            <TextView android:text="Step E (mV)" style="@style/ParamLabel"/>
+            <EditText android:text="4" style="@style/ParamInput"/>
+
+            <TextView android:text="Quiet time (s)" style="@style/ParamLabel"/>
+            <EditText android:text="2" style="@style/ParamInput"/>
+        </GridLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/panelDPV"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="#F9FBFD"
+        android:padding="16dp"
+        android:layout_marginTop="12dp">
+
+        <!-- DPV parameters -->
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="3"
+            android:padding="8dp">
+
+            <TextView android:text="Initial E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="-0.5" style="@style/ParamInput"/>
+
+            <TextView android:text="Final E (V)" style="@style/ParamLabel"/>
+            <EditText android:text="0.3" style="@style/ParamInput"/>
+
+            <TextView android:text="Pulse amp (mV)" style="@style/ParamLabel"/>
+            <EditText android:text="50" style="@style/ParamInput"/>
+
+            <TextView android:text="Pulse width (ms)" style="@style/ParamLabel"/>
+            <EditText android:text="50" style="@style/ParamInput"/>
+
+            <TextView android:text="Step (mV)" style="@style/ParamLabel"/>
+            <EditText android:text="5" style="@style/ParamInput"/>
+
+            <TextView android:text="Interval (s)" style="@style/ParamLabel"/>
+            <EditText android:text="0.2" style="@style/ParamInput"/>
+        </GridLayout>
+    </LinearLayout>
+
+    <!-- Graph -->
+    <com.github.mikephil.charting.charts.LineChart
+        android:id="@+id/lineChart"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginTop="16dp"
+        android:background="@android:color/white"
+        android:padding="8dp"/>
+
+    <!-- Results -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#EEF4F8"
+        android:padding="16dp"
+        android:layout_marginTop="16dp"
+        android:gravity="space_around">
+
+        <LinearLayout android:orientation="vertical">
+            <TextView android:text="Peak current" android:textSize="11sp"/>
+            <TextView android:id="@+id/tvPeakCurrent" android:text="12.45" android:textSize="18sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical">
+            <TextView android:text="Peak pot." android:textSize="11sp"/>
+            <TextView android:id="@+id/tvPeakPotential" android:text="-0.28" android:textSize="18sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical">
+            <TextView android:text="Nitrite" android:textSize="11sp"/>
+            <TextView android:id="@+id/tvConc" android:text="8.3" android:textSize="18sp" android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Action buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp"
+        android:gravity="center_horizontal">
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="Start SWV"
+            android:backgroundTint="#1B7463"
+            android:textColor="@android:color/white"
+            android:textSize="18sp"/>
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Stop"
+            android:backgroundTint="#F1F6FB"
+            android:textColor="#295E68"/>
+
+        <ImageButton
+            android:id="@+id/btnSave"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:src="@drawable/ic_save"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="centerInside"/>
+
+        <ImageButton
+            android:id="@+id/btnCloud"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:src="@drawable/ic_cloud_upload"
+            android:background="?attr/selectableItemBackgroundBorderless"/>
+    </LinearLayout>
+
+    <!-- Footer -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Green CuO NPs · smart nitrite sensing · IoT enabled"
+        android:textSize="11sp"
+        android:textColor="#6A8B99"
+        android:gravity="center"
+        android:padding="12dp"
+        android:layout_marginTop="8dp"/>
+</LinearLayout>

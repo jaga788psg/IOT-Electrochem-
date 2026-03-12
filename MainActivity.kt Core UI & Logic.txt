@@ -1,0 +1,211 @@
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Bundle
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.*
+
+class MainActivity : AppCompatActivity() {
+
+    // UI elements
+    private lateinit var tabLayout: TabLayout
+    private lateinit var panelCV: LinearLayout
+    private lateinit var panelSWV: LinearLayout
+    private lateinit var panelDPV: LinearLayout
+    private lateinit var lineChart: LineChart
+    private lateinit var tvPeakCurrent: TextView
+    private lateinit var tvPeakPotential: TextView
+    private lateinit var tvConc: TextView
+    private lateinit var btnStart: Button
+    private lateinit var btnStop: Button
+    private lateinit var btnSave: ImageButton
+    private lateinit var btnCloud: ImageButton
+    private lateinit var btnConnect: Button
+    private lateinit var tvConnectionStatus: TextView
+
+    // Bluetooth
+    private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    private val bluetoothManager = BluetoothManager(this)
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                BluetoothDevice.ACTION_FOUND -> {
+                    val device: BluetoothDevice = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)!!
+                    // Add to list (simplified, you'd show a dialog)
+                    Toast.makeText(this@MainActivity, "Found: ${device.name}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        initViews()
+        setupTabs()
+        setupChart()
+        setupButtons()
+        registerBluetoothReceiver()
+    }
+
+    private fun initViews() {
+        tabLayout = findViewById(R.id.tabLayout)
+        panelCV = findViewById(R.id.panelCV)
+        panelSWV = findViewById(R.id.panelSWV)
+        panelDPV = findViewById(R.id.panelDPV)
+        lineChart = findViewById(R.id.lineChart)
+        tvPeakCurrent = findViewById(R.id.tvPeakCurrent)
+        tvPeakPotential = findViewById(R.id.tvPeakPotential)
+        tvConc = findViewById(R.id.tvConc)
+        btnStart = findViewById(R.id.btnStart)
+        btnStop = findViewById(R.id.btnStop)
+        btnSave = findViewById(R.id.btnSave)
+        btnCloud = findViewById(R.id.btnCloud)
+        btnConnect = findViewById(R.id.btnConnect)
+        tvConnectionStatus = findViewById(R.id.tvConnectionStatus)
+    }
+
+    private fun setupTabs() {
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                when (tab?.position) {
+                    0 -> { // CV
+                        panelCV.isVisible = true
+                        panelSWV.isVisible = false
+                        panelDPV.isVisible = false
+                        btnStart.text = "Start CV"
+                        updateChart(mode = "CV")
+                    }
+                    1 -> { // SWV
+                        panelCV.isVisible = false
+                        panelSWV.isVisible = true
+                        panelDPV.isVisible = false
+                        btnStart.text = "Start SWV"
+                        updateChart(mode = "SWV")
+                    }
+                    2 -> { // DPV
+                        panelCV.isVisible = false
+                        panelSWV.isVisible = false
+                        panelDPV.isVisible = true
+                        btnStart.text = "Start DPV"
+                        updateChart(mode = "DPV")
+                    }
+                }
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
+        // Default to SWV
+        tabLayout.getTabAt(1)?.select()
+    }
+
+    private fun setupChart() {
+        lineChart.description.isEnabled = false
+        lineChart.setTouchEnabled(true)
+        lineChart.isDragEnabled = true
+        lineChart.setScaleEnabled(true)
+        lineChart.axisLeft.axisMinimum = 0f
+        lineChart.axisRight.isEnabled = false
+        lineChart.xAxis.position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+    }
+
+    private fun updateChart(mode: String) {
+        val entries = when (mode) {
+            "CV" -> listOf(Entry(0.2f, 50f), Entry(0.4f, 120f), Entry(0.6f, 80f), Entry(0.8f, 40f))
+            "SWV" -> listOf(Entry(0.1f, 20f), Entry(0.3f, 95f), Entry(0.5f, 40f), Entry(0.7f, 10f))
+            else -> listOf(Entry(0.15f, 30f), Entry(0.35f, 85f), Entry(0.55f, 60f), Entry(0.75f, 25f))
+        }
+        val dataSet = LineDataSet(entries, "Current (µA)").apply {
+            color = resources.getColor(R.color.teal_700, null)
+            lineWidth = 2f
+            setDrawCircles(true)
+            setCircleColor(resources.getColor(R.color.teal_700, null))
+            valueTextSize = 10f
+        }
+        lineChart.data = LineData(dataSet)
+        lineChart.invalidate()
+    }
+
+    private fun setupButtons() {
+        btnStart.setOnClickListener {
+            if (bluetoothManager.isConnected) {
+                // Simulate experiment
+                simulateExperiment()
+            } else {
+                Toast.makeText(this, "Connect to a device first", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnStop.setOnClickListener {
+            // Stop simulation
+            tvPeakCurrent.text = "—"
+            tvPeakPotential.text = "—"
+            tvConc.text = "—"
+            lineChart.clear()
+            Toast.makeText(this, "Experiment stopped", Toast.LENGTH_SHORT).show()
+        }
+
+        btnConnect.setOnClickListener {
+            bluetoothManager.showDeviceListDialog { device ->
+                GlobalScope.launch(Dispatchers.Main) {
+                    val success = bluetoothManager.connectToDevice(device)
+                    tvConnectionStatus.text = if (success) "Connected to ${device.name}" else "Failed"
+                }
+            }
+        }
+
+        btnSave.setOnClickListener {
+            Toast.makeText(this, "Data saved locally (simulated)", Toast.LENGTH_SHORT).show()
+        }
+
+        btnCloud.setOnClickListener {
+            Toast.makeText(this, "Uploading to cloud... (simulated)", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun simulateExperiment() {
+        // Simulate random peak values and update graph
+        val peakCurrent = (8 + Math.random() * 8).toFloat()
+        val peakPotential = (-0.3 + Math.random() * 0.2).toFloat()
+        val conc = (2 + Math.random() * 10).toFloat()
+
+        tvPeakCurrent.text = String.format("%.2f", peakCurrent)
+        tvPeakPotential.text = String.format("%.2f", peakPotential)
+        tvConc.text = String.format("%.1f", conc)
+
+        // Generate random graph points
+        val entries = List(10) { i ->
+            val x = i * 0.1f
+            val y = 20 + Math.random().toFloat() * 80
+            Entry(x, y)
+        }
+        val dataSet = LineDataSet(entries, "Current (µA)").apply {
+            color = resources.getColor(R.color.teal_700, null)
+            lineWidth = 2f
+        }
+        lineChart.data = LineData(dataSet)
+        lineChart.invalidate()
+    }
+
+    private fun registerBluetoothReceiver() {
+        val filter = IntentFilter(BluetoothDevice.ACTION_FOUND)
+        registerReceiver(receiver, filter)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(receiver)
+        bluetoothManager.close()
+    }
+}

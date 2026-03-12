@@ -1,0 +1,2 @@
+<color name="teal_700">#22665C</color>
+<color name="light_gray">#EEF2F6</color>
